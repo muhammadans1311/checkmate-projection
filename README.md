@@ -4,7 +4,7 @@ A chessboard on the desk that is played with finger gestures. An ESP32 camera lo
 
 Personal project by Muhammad Ans, December 2026.
 
-![Automatic board detection on a hand-drawn cardboard board](docs/images/board_detection.png)
+![Automatic board detection on a hand-drawn cardboard board](docs/board_detection.png)
 
 *Automatic calibration on the real camera image: all 81 grid intersections found without clicking a single corner, every square named.*
 
