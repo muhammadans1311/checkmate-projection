@@ -1,0 +1,100 @@
+{
+  "_readme": "CHECKMATE settings. Every value is explained in docs/USER_GUIDE.md (section: Settings). After editing, run SELF_TEST.bat or any launcher: a typo is reported with the exact setting name.",
+  "camera": {
+    "host": "192.168.0.104",
+    "stream_port": 81,
+    "control_port": 80,
+    "stream_path": "/stream",
+    "timeout_s": 8.0,
+    "mirror_horizontal": false,
+    "resolution_on_connect": null,
+    "framesize_numbering": "auto"
+  },
+  "board": {
+    "a8_corner": "top_left",
+    "h8_corner": "top_right"
+  },
+  "calibration": {
+    "file": "data/calibration.json",
+    "detect_every_n_frames": 2,
+    "stable_detections_required": 6,
+    "max_missed_detections_before_reset": 3,
+    "stability_fraction_of_square": 0.15,
+    "stability_min_movement_px": 5.0,
+    "max_detection_width": 960,
+    "auto_align": true,
+    "auto_align_interval_s": 1.0,
+    "auto_align_confirmations": 3,
+    "auto_align_min_shift_px": 1.5,
+    "auto_align_save": true
+  },
+  "detector": {
+    "lsd_min_segment_length_fraction": 0.02,
+    "line_angle_tolerance_degrees": 22.0,
+    "max_line_peaks_per_family": 16,
+    "max_family_candidates": 12,
+    "peak_min_distance_fraction": 0.01,
+    "peak_min_distance_px": 6,
+    "family_max_spacing_cv": 0.75,
+    "family_max_gap_ratio": 6.0,
+    "family_min_span_fraction": 0.25,
+    "min_board_area_fraction": 0.035,
+    "max_board_area_fraction": 0.88,
+    "max_grid_regularity_mean": 0.32,
+    "max_grid_regularity_p90": 0.62,
+    "min_mean_line_coverage": 0.28,
+    "min_worst_line_coverage": 0.1,
+    "min_line_contrast": 1.0,
+    "max_image_spacing_cv": 0.62,
+    "max_detection_score": 1.35
+  },
+  "hands": {
+    "model_file": "models/hand_landmarker.task",
+    "num_hands": 2,
+    "min_hand_detection_confidence": 0.5,
+    "min_hand_presence_confidence": 0.5,
+    "min_tracking_confidence": 0.5
+  },
+  "gestures": {
+    "mode": "two_finger",
+    "middle_up_ratio": 0.8,
+    "middle_down_ratio": 0.6,
+    "pointer_min_ratio": 0.45,
+    "pickup_confirm_seconds": 0.25,
+    "pickup_confirm_frames": 3,
+    "smoothing_alpha": 0.35,
+    "square_confirm_seconds": 0.18,
+    "square_confirm_frames": 3,
+    "outside_confirm_seconds": 0.2,
+    "hand_lost_seconds": 0.8,
+    "release_confirm_seconds": 0.14,
+    "release_confirm_frames": 3,
+    "post_release_lock_seconds": 0.25,
+    "pinch_start_ratio": 0.07,
+    "pinch_release_ratio": 0.09,
+    "drag_confirm_seconds": 0.035,
+    "drag_confirm_frames": 2,
+    "identity_match_distance_ratio": 0.25
+  },
+  "events": {
+    "jsonl_file": "data/moves.jsonl",
+    "udp_enabled": false,
+    "udp_host": "127.0.0.1",
+    "udp_port": 47800
+  },
+  "projector": {
+    "enabled": false,
+    "window_x": 1920,
+    "window_y": 0,
+    "width": 1920,
+    "height": 1080,
+    "fullscreen": true,
+    "board_fraction": 0.9,
+    "show_labels": false
+  },
+  "ui": {
+    "board_view_size": 800,
+    "show_square_labels": true,
+    "show_grid_overlay": true
+  }
+}
