@@ -1,0 +1,21 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Personal data created while using the project
+data/calibration*.json
+data/calibration*.png
+data/moves.jsonl
+data/snapshots/
+data/logs/
+
+# Private Wi-Fi credentials for the camera firmware
+firmware/**/secrets.h
+
+# Never commit
+secrets.h
+
+# Downloaded by SETUP.bat (python -m checkmate get-model)
+models/*.task
+models/*.part
