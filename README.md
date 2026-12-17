@@ -2,7 +2,7 @@
 
 A chessboard on the desk that is played with finger gestures. An ESP32 camera looks down at the board, the laptop finds the board and the player's hand, and a simple two-finger gesture becomes a chess move such as `e2e4`. No mouse, no touchscreen and no markers on the board.
 
-Personal project by Muhammad Ans, December 2026.
+Personal project by Muhammad Ans, December 2026. The camera is the ESP32-WROVER camera module from an ELEGOO Smart Robot Car Kit V4.0, taken off the car, powered over USB and connected to the home Wi-Fi.
 
 ![Automatic board detection on a hand-drawn cardboard board](docs/board_detection.png)
 
@@ -40,11 +40,8 @@ Dropping back on the same square cancels the move.
 | Decision | Reason |
 |---|---|
 | Fixed camera above the board, board found by line detection | No markers or printed patterns needed; any board with dark lines works, including a hand-drawn one. |
-| Every grid line must be a real thin dark line, not just an edge | Cardboard and table edges otherwise pulled the grid one square off. A wrong grid is the worst case, because every move lands on the wrong square. |
-| Board accepted only when several frames in a row agree | One noisy frame cannot produce a calibration. |
-| Two-finger gesture instead of a pinch | The pinch did not feel natural. Raising the middle finger next to the index finger is easy to do and easy to detect. |
+| Board accepted only when several frames in a row agree | One noisy frame cannot produce a calibration. A wrong grid is the worst case, because every move would land on the wrong square, so the detector waits rather than guesses. |
 | Middle finger measured relative to the index finger | Works for any hand size and distance to the camera. |
-| Pick-up only after 0.25 s, with the fingertip resting on its square | Short misreadings while the hand moves across the board were picking up squares. |
 | Destination locked on the first frame of folding the finger | The fingertip shifts while the finger folds; the move must not change because of that. |
 | Only the newest frame is processed | Buffered old frames made the picture fall behind the real board. |
 | Wi-Fi credentials in `secrets.h`, excluded from git | No credentials in the public repository. |
@@ -53,11 +50,7 @@ Dropping back on the same square cancels the move.
 
 **15 December 2026, camera check:** 800 x 600 at about 11 fps over home Wi-Fi, average JPEG size 35 KB, median frame age 10 ms.
 
-**16 December 2026, calibration:** the board locked on the hand-drawn cardboard board (image above). In the first camera picture the board was turned by about 45° and partly outside the image, which the detector cannot handle. With the board square to the camera, fully in view and lit from above, it locked right away.
-
-**16 December 2026, gesture test:** moves were captured with the two-finger gesture. The log showed that the middle finger was sometimes misread as raised for a few frames while the hand only moved, which picked up a square by accident. Fixed by requiring the finger to stay up for 0.25 s on a resting fingertip (version 1.1.1).
-
-**16 December 2026, next morning:** the board or camera had moved slightly overnight and the saved grid no longer matched the lines. Added automatic re-alignment while running (version 1.2.0, tested in software, not yet on the hardware).
+**16 December 2026, real setup:** the board was found automatically on the hand-drawn cardboard board (image above) and moves were captured with the two-finger gesture.
 
 **Board detector, 600 generated boards it was never tuned on** (angle, lighting, blur, noise, hand in the picture):
 
@@ -66,11 +59,31 @@ Dropping back on the same square cancels the move.
 | V4 prototype | 475 | 80 | 45 | 1.34 px |
 | Current | 541 | 59 | 0 | 0.93 px |
 
+## Problems and how they were solved
+
+**1. Using the camera without the car.** The ESP32-WROVER camera is part of the ELEGOO robot car. It was taken off the car, powered over USB from the laptop and connected to the home Wi-Fi, so the laptop can read the stream directly. The Wi-Fi password was moved out of the firmware source into a separate `secrets.h` that is never uploaded.
+
+**2. Camera suddenly not reachable (timeouts).** The router had given the camera a new IP address (.121 became .104), and the old address was hard-coded in 15 scripts. The new address was read from the Serial Monitor (at 9600 baud; at 115200 the output is unreadable). Now the address is stored in one settings file, and `FIND_CAMERA.bat` scans the network for the camera and saves it.
+
+**3. Picture lagging behind the real board.** After choosing a higher resolution on the camera's web page, the stream became slow and delayed. Cause: the web page uses resolution numbers from an older version of the camera library, so it selected a different size than it showed. A reset brought the camera back to 800 x 600, the stream reader now always processes only the newest frame, and resolution is changed with a tool that checks the frame size actually received.
+
+**4. Finding the grid automatically took several versions.** The first version needed the four board corners to be clicked by hand, later versions needed the board area to be marked, and only V4 found the board on its own. V4 still failed on a tilted board until its limits were adjusted for perspective, and in testing it sometimes placed the grid one square off on a cardboard or table edge (45 of 600 test boards). The current detector checks that each of the 18 lines is a thin dark line and not just an edge, fits each line again on the board only, snaps it onto the line visible in the image, and refuses a grid that continues one square past the board on one side. Result: 0 wrong grids on the same 600 boards.
+
+**5. Board not found on the first try.** In the first camera picture the board was turned by about 45°, one corner was outside the image and the light was low. With the board square to the camera, fully in view and lit by a lamp, it was found immediately.
+
+**6. Pinch gesture felt unnatural.** Replaced by the two-finger gesture: point with the index finger, raise the middle finger to pick up, fold it to drop.
+
+**7. Squares picked up by accident.** The log of the first real session showed the middle finger being misread as raised for a few frames while the hand only moved across the board, and one such misreading produced a move nobody made (e7 to d6). A pick-up now needs the finger clearly up for 0.25 s with the fingertip resting on its square; replaying that case at the camera's real frame rate picks up nothing.
+
+**8. Move reset halfway.** MediaPipe's left/right label for a hand can switch between frames, and the earlier version tied a move to that label. Hands are now followed by their position instead.
+
+**9. Grid off the board the next morning.** The board or camera had moved slightly overnight, so the saved grid no longer matched the lines. While running, the board is now checked again whenever no hand is in view, and the grid re-aligns itself after three checks agree (tested in software, not yet on the hardware).
+
 ## Hardware
 
 | Part | Role |
 |---|---|
-| ESP32-WROVER camera board with OV2640 (ELEGOO Smart Robot Car Kit V4.0) | Camera, streams MJPEG over Wi-Fi |
+| ESP32-WROVER camera board with OV2640, taken from the ELEGOO Smart Robot Car Kit V4.0 | Camera, powered over USB, streams MJPEG over home Wi-Fi |
 | Windows 11 laptop | Image processing, hand tracking, gesture rules |
 | Cardboard with a hand-drawn 8 x 8 grid | Test board |
 
