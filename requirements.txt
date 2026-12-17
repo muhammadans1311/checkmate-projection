@@ -1,0 +1,27 @@
+# CHECKMATE Projection - exact package versions (Windows, Python 3.13).
+# Matches the known-good environment: OpenCV 5.1.0, MediaPipe 0.10.35, NumPy 2.5.5.
+# Every line was checked to install as a ready-made Windows wheel (no compiler needed).
+# Do NOT add opencv-python: MediaPipe needs opencv-contrib-python and the two conflict.
+
+# Main packages
+mediapipe==0.10.35
+numpy==2.5.5
+opencv-contrib-python==5.1.0.95
+
+# Their dependencies (pinned so a future release cannot break the setup)
+absl-py==2.5.1
+certifi==2026.11.20
+cffi==2.1.1
+contourpy==1.4.0
+cycler==0.12.1
+flatbuffers==25.12.19
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+packaging==26.4
+pillow==13.0.0
+pycparser==3.12
+pyparsing==3.3.3
+python-dateutil==4.0.0
+sounddevice==0.5.6
+tzdata==2026.6
