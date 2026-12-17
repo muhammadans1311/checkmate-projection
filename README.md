@@ -2,7 +2,7 @@
 
 A chessboard on the desk that is played with finger gestures. An ESP32 camera looks down at the board, the laptop finds the board and the player's hand, and a simple two-finger gesture becomes a chess move such as `e2e4`. No mouse, no touchscreen and no markers on the board.
 
-Personal project by Muhammad Ans, December 2026. The camera is the ESP32-WROVER camera module from an ELEGOO Smart Robot Car Kit V4.0, taken off the car, powered over USB and connected to the home Wi-Fi.
+Personal project by Muhammad Ans, December 2026. The camera is the ESP32-WROVER camera module from an ELEGOO Smart Robot Car Kit V4.0, taken off the car, powered over USB and moved from the car's own Wi-Fi to the home network.
 
 ![Automatic board detection on a hand-drawn cardboard board](docs/board_detection.png)
 
@@ -61,9 +61,16 @@ Dropping back on the same square cancels the move.
 
 ## Problems and how they were solved
 
-**1. Using the camera without the car.** The ESP32-WROVER camera is part of the ELEGOO robot car. It was taken off the car, powered over USB from the laptop and connected to the home Wi-Fi, so the laptop can read the stream directly. The Wi-Fi password was moved out of the firmware source into a separate `secrets.h` that is never uploaded.
+**1. Moving the camera from the car's own Wi-Fi to the home network.** Out of the box, the ELEGOO camera firmware only opens its own access point (192.168.4.1) for the car app, so the laptop would have to leave the home network to see the camera. Getting it onto the home Wi-Fi took several steps:
 
-**2. Camera suddenly not reachable (timeouts).** The router had given the camera a new IP address (.121 became .104), and the old address was hard-coded in 15 scripts. The new address was read from the Serial Monitor (at 9600 baud; at 115200 the output is unreadable). Now the address is stored in one settings file, and `FIND_CAMERA.bat` scans the network for the camera and saves it.
+- The chip was identified with esptool (ESP32-D0WDQ6, 4 MB flash, CH340 USB serial on COM5), and a full 4 MB backup of the original flash was read before changing anything, so the camera can always be restored.
+- The Wi-Fi start-up in the ELEGOO firmware was changed from access point only to access point plus station mode: the ELEGOO access point stays as a fallback and the camera also joins the home router. Built with the Arduino ESP32 core 2.0.0 (board ESP32 Wrover Module, partition scheme Huge APP).
+- The Serial Monitor only showed readable output at 9600 baud. There the camera reported both networks and its new home IP address.
+- A ping to the camera timed out although it was working. Testing the actual service ports (80 for the web page, 81 for the stream) showed both were reachable.
+- OpenCV could not open the MJPEG stream directly. The stream is now read over HTTP in Python and the JPEG frames are cut out of it by their start and end markers. A timeout in the first Python version was fixed by changing the request headers.
+- Later the Wi-Fi password was moved out of the firmware source into a separate `secrets.h` that is never uploaded.
+
+**2. Camera suddenly not reachable (timeouts).** The router had given the camera a new IP address (.121 became .104), and the old address was hard-coded in 15 scripts. The new address was read from the Serial Monitor. Now the address is stored in one settings file, and `FIND_CAMERA.bat` scans the network for the camera and saves it.
 
 **3. Picture lagging behind the real board.** After choosing a higher resolution on the camera's web page, the stream became slow and delayed. Cause: the web page uses resolution numbers from an older version of the camera library, so it selected a different size than it showed. A reset brought the camera back to 800 x 600, the stream reader now always processes only the newest frame, and resolution is changed with a tool that checks the frame size actually received.
 
